@@ -126,6 +126,13 @@ repository root::
 Keep the clean CI build passing with these requirements alone. IPython supplies
 the notebook's ``ipython3`` syntax lexer, including cells containing magics.
 
+The publisher reads committed source objects. For a local content preview,
+commit the changes on an isolated branch and use ``--latest-ref HEAD``.
+To preview that same snapshot in both channels, supply a local
+``--resolved-sources`` plan whose channel records select that commit;
+keep the public ``versions.json`` refs unchanged. Check the preview manifest
+and downloaded notebook against the intended source commit before review.
+
 Review the index, each notebook, all companion downloads, the source-revision
 links, desktop/mobile navigation and dark/light themes. Compare code cells in
 published companions with their canonical source. Report notebook calculations
@@ -152,11 +159,24 @@ Verify reference-share denominators against the model's activity filters and
 account for secondary production explicitly. Keep preparation order aligned
 between the guide and notebook.
 
-The ISTAT preparation tutorial ends at ``to_cvxlab``. Keep download, parsing,
-aggregation with English labels, inspection and CVXLab export in the guide and
-notebook in the same order. Do not reintroduce
-scenario calculations, a MARIO continuation, flat-export instructions or the
-superseded electricity corrections when refreshing its materials.
+The supply-use preparation tutorial ends at ``to_cvxlab``. Start with the
+modelling question and database-selection criteria, then keep download,
+parsing, any regional extraction, aggregation, inspection and CVXLab export
+in the guide and notebook in the same order. Do not reintroduce scenario
+calculations, a MARIO continuation, flat-export instructions or superseded
+electricity corrections when refreshing its materials.
+
+When changing the economic source, review productive and satellite domains
+together with the receiving settings. Read the monetary units from each
+payload rather than assuming matching SUT and IOT units. Compare national
+blocks with independent source sums, including domestic/imported purchases
+for every product and buyer in intermediate use and final demand. Keep
+whole-economy aggregation choices distinct from technology-specific choices.
+Verify grouped intensities as sum of emissions / sum of output and retain
+absolute source emissions. Keep material source-allocation limits visible;
+an optional disclosure can explain the denominator effect in more detail.
+Classify mixed biomass/waste and unclassified generation explicitly and do
+not create positive production for an inactive source technology.
 
 Use one native MARIO aggregation workbook without presentation restyling.
 Map source labels directly to the destination groups, keeping one-to-one English
@@ -172,10 +192,14 @@ new inspection examples and verify that they leave the exported reference intact
 When changing satellites, select them with ``keep_extensions`` and synchronize
 the shared receiving domain with ``to_cvxlab(sync_sets=["extensions"])``.
 The default export retains existing members. Preserve every factor-of-production
-row and compare economic flows. Package additional selections in separate
+component's value, documenting any explicit grouping, and compare economic flows.
+When productive classifications change, synchronise their mapped receiving sets
+as well as the satellite domain and provide compatible set attributes. Package additional selections in separate
 folders with their own notebook, native aggregation workbook and receiver.
-Register each downloadable variant archive in the catalogue. Check that its
-files match the folder, units remain explicit, and overlapping emissions totals
+Register each current downloadable variant archive in the catalogue. Keep
+historical source variants distinct from the current economic database rather
+than presenting them as interchangeable satellite selections. Check that each
+archive's files match its folder, units remain explicit, and overlapping emissions totals
 are not presented as additive components. Execute each selection through actual
 CVXLab loading and compare its unchanged economic coordinates with the base case.
 

@@ -1,61 +1,87 @@
-ISTAT supply-use data for CVXLab
-================================
+EXIOBASE 2019 supply-use data for CVXLab
+========================================
 
-This directory contains the receiving model settings, final classified sets
-and regenerated inputs for Italy's 2022 supply-use database. Run
-``preparing_supply_use_data_for_cvxlab.ipynb`` from the parent folder.
-The notebook ends at ``to_cvxlab`` and uses this ``per cvxlab`` directory.
+Run preparing_supply_use_data_for_cvxlab.ipynb from the parent folder.
+It downloads the public EXIOBASE 3.8.2 SUT and its matching 2019 ixi IOT,
+extracts Italy with product imports separate from value added, aggregates
+and inspects the database, and exports its baseline through to_cvxlab.
 
-``sets.xlsx`` is the definitive classified set workbook. Keep it beside
-``model_settings.xlsx``: ``to_cvxlab`` reads its set attributes and updates
-that same workbook when regenerating the inputs.
+The prepared database has 18 products, 19 activities and 7 final-demand
+categories. All 12 source factor components are summed into Value added.
+The sole satellite is CO2 emissions, the sum of the five source accounts
+listed in the notebook and native aggregation workbook. The separate
+biogenic-waste CO2 row is excluded. No GHG characterisation is applied.
 
-The sets contain 15 products, 15 activities, 7 final-demand categories,
-all 8 value-added/accounting rows and 3 satellites:
+All 12 electricity products become Electricity. Generation activities form
+Low-carbon power generation (nuclear, hydro, wind, solar PV, solar thermal,
+marine and geothermal) and Combustion and other power generation (coal,
+gas, petroleum, biomass and waste, and electricity nec). Nuclear has zero
+production in the source. Steam/heat and transmission/distribution remain
+separate. Secondary electricity supply from other industries is retained.
 
-* Greenhouse gases (CO2 equivalent) [AEA: GHG], in tonnes CO2 equivalent.
-* Total employment (domestic concept), in persons.
-* Net domestic energy use, in TJ.
+The workbook aggregates the other sectors too. The generation grouping
+retains all source emissions and their allocations, including the anomalous
+solar-thermal account. A group coefficient is sum of emissions / sum of
+output. It represents the reference composition of the group and cannot
+describe independent expansion of a member technology.
 
-The classified member order, nullable type filters, reporting groups and
-four scenarios are retained: reference, domestic_energy,
-petroleum_free_transport and mixed. Only the electricity/gas activity and
-product are classified as power. Blank type cells intentionally leave other
-members outside that filter.
+Units
+-----
 
-Reference input tables are make_0, use_0, imports_0, extensions_0,
-total_activity_0 and total_demand_0. extensions_0 contains 186 rows:
-8 value-added accounts by 15 activities, plus 3 satellites by
-15 activities and 7 final-demand categories. The receiving configuration
-has no exogenous VY input; that matrix remains in MARIO.
+Monetary values are EUR, as declared by the SUT payload. CO2 is kg.
+Data are not rescaled. The matching IOT's monetary core uses million EUR,
+but its absolute satellite flows are attached without importing monetary
+coefficients. Electricity supply shares in the SUT are value shares;
+physical generation targets require an explicit valuation assumption.
 
-The delta_use and delta_imports templates cover all four CVXLab scenarios;
-delta_extensions has no scenario dimension in this configuration. Their
-values are deliberately blank: they are not mapped to MARIO matrices.
-CVXLab applies the declared blank_fill=0 during loading. Scenario shocks
-must be supplied by the receiving analysis. An export report can list these
-unmapped blank inputs and the intentionally blank type attributes.
+Files and receiving domains
+---------------------------
 
-All monetary values are in million EUR without numerical rescaling.
-The settings' equations, variables, filters and table definitions are
-preserved. Supplied model_settings.xlsx SHA-256:
-334732aed17f81f7091a58708c7b56ddca02fd475d64733989a0aecf1ab84c3d
+* model_settings.xlsx: full receiving settings, including both symbolic
+  problems. Equations, variables, filters and table keys are preserved.
+* sets.xlsx: the single classified receiver workbook. It contains 18
+  products, 26 accounts (19 intermediate, 7 final), two extensions (Value
+  added and CO2 emissions), and the region and scenario definitions.
+* input_data/input_data.xlsx: six populated baseline tables and three
+  unmapped scenario templates.
+
+The six baseline tables are make_0, use_0, imports_0, extensions_0,
+total_activity_0 and total_demand_0. extensions_0 has 45 records: 19
+value-added records and 26 CO2 records. The settings declare no VY input.
+VY and IMP_c are zero in this source case and are not mapped.
+
+The delta_make, delta_use and delta_imports templates cover reference,
+domestic_power, power_mix and mixed_case. Their values remain blank:
+MARIO does not derive policy shocks. CVXLab applies blank_fill=0 during
+loading. The baseline tables themselves have no scenario dimension.
+
+The export synchronises products, accounts and extensions with MARIO while
+preserving attributes of retained members and the other domains. If the
+aggregation changes, update the associated categories/reporting groups.
+The preparation notebook ends at export. Scenario definition and model
+solution belong to the receiving CVXLab workflow.
+
+The supplied settings' source SHA-256 is a1a58979ce162e9ea17a8c0e0e3c546f1980820d93dba95362615fbe6ec48d41.
+The export can rewrite XLSX packaging metadata; its settings cells are
+checked against the supplied workbook.
 
 Source attribution and reuse
 ----------------------------
 
-* ISTAT 2020-2022 edition, observation year 2022:
-  https://www.istat.it/tavole-di-dati/il-sistema-di-tavole-input-output-anni-2020-2022/
-* ISTAT reuse: https://www.istat.it/note-legali/
-* Eurostat air emissions accounts: https://doi.org/10.2908/env_ac_ainah_r2
-* Eurostat employment: https://doi.org/10.2908/nama_10_a64_e
-* Eurostat PEFA: https://doi.org/10.2908/env_ac_pefa04
-* Eurostat observations: Italy, 2022. Access date: 24 November 2026.
-* Eurostat reuse: https://ec.europa.eu/eurostat/help/copyright-notice
-* Receiving configuration adapted from:
-  https://github.com/cvxlab/cvxlab/tree/466b50c2c5ad8b4b2a7f02f71da5f473decbc81d/docs/source/tutorials/input_output_analysis_mario
+Stadler et al. (2021), EXIOBASE 3, version 3.8.2, observation year 2019:
+https://doi.org/10.5281/zenodo.5589597
+Source notes:
+https://zenodo.org/records/5589597/files/readme.txt?download=1
 
-The example aggregates productive classifications and translates labels;
-these are modifications for this example, not official source revisions.
-Retain this source acknowledgement and the accompanying Apache 2.0 LICENSE.
-The source cache is downloaded separately and stays outside the repository.
+EXIOBASE-derived numerical inputs are distributed under CC-BY-SA-4.0.
+This example extracts Italy, separates imports, aggregates classifications
+and sums the selected CO2 and value-added accounts. Original source flows
+and absolute emissions are retained in these sums. These transformations
+are teaching/model-preparation choices, not official source revisions.
+
+The receiving model configuration is derived from CVXLab's input-output
+analysis tutorial and retains its separate Apache 2.0 LICENSE:
+https://github.com/cvxlab/cvxlab/tree/466b50c2c5ad8b4b2a7f02f71da5f473decbc81d/docs/source/tutorials/input_output_analysis_mario
+
+Retain the data acknowledgement and the configuration's licence when
+sharing the materials. The large source archives are downloaded separately.

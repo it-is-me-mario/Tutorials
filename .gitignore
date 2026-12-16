@@ -7,3 +7,7 @@ Economy-wide impact assessment/source_data/
 Economy-wide impact assessment/cvxlab_model/database.db*
 
 .ipynb_checkpoints/
+
+preparing-supply-use-data-for-cvxlab/source_data/
+
+preparing-supply-use-data-for-cvxlab/per cvxlab/database.db*
