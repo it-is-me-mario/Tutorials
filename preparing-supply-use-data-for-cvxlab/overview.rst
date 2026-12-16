@@ -207,11 +207,12 @@ generation activities form two groups:
      - Native technologies
    * - Low-carbon power generation
      - Nuclear, hydro, wind, solar PV, solar thermal, marine and geothermal.
-   * - Combustion and other power generation
+   * - Fossil fuel power generation
      - Coal, gas, petroleum, biomass and waste, and electricity nec.
 
 Biomass and waste is a mixed account with direct CO2 emissions, so it remains
-in the combustion group. Nuclear has zero production in Italy's source data;
+in the Fossil fuel power generation group. Nuclear has zero production in
+Italy's source data;
 its grouping does not activate a new producer. Steam/heat and electricity
 transmission/distribution remain separate activities and products. Other
 industries can still supply electricity as a secondary product.

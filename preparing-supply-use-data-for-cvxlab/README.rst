@@ -13,8 +13,8 @@ receiving settings, classified sets and input data. Monetary values are
 EUR and the sole satellite is CO2 emissions in kg. The result has 18
 products, 19 activities, 7 final-demand categories and all value added.
 
-The generation groups are Low-carbon power generation and Combustion and
-other power generation. The grouping preserves the source's absolute
+The generation groups are Low-carbon power generation and Fossil fuel power
+generation. The grouping preserves the source's absolute
 emissions, including documented small-technology anomalies. It does not
 validate individual technology factors or convert value shares to kWh.
 

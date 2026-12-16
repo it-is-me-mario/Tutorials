@@ -14,7 +14,7 @@ biogenic-waste CO2 row is excluded. No GHG characterisation is applied.
 
 All 12 electricity products become Electricity. Generation activities form
 Low-carbon power generation (nuclear, hydro, wind, solar PV, solar thermal,
-marine and geothermal) and Combustion and other power generation (coal,
+marine and geothermal) and Fossil fuel power generation (coal,
 gas, petroleum, biomass and waste, and electricity nec). Nuclear has zero
 production in the source. Steam/heat and transmission/distribution remain
 separate. Secondary electricity supply from other industries is retained.
