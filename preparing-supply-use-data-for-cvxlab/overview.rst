@@ -7,7 +7,7 @@ An economy-wide model can compare the baseline economy with alternatives that re
 
 The data must distinguish products from producing activities, electricity from other products, and domestic purchases from imports. A common electricity product must have multiple producers, with activity-level CO2 accounts.
 
-The paired `CVXLab tutorial <https://cvxlab.readthedocs.io/en/dev/tutorials/input_output_analysis_mario/0_main.html>`__ develops the receiving model and scenarios. This tutorial ends at data export.
+The companion `Economy-wide impact assessment tutorial in CVXLab <https://cvxlab.readthedocs.io/en/latest/tutorials/input_output_analysis_mario/0_main.html>`__ develops the model and scenarios. Its current exercise uses the small fictitious dataset supplied in its materials. Here we prepare and inspect an empirical database and demonstrate the CVXLab export; these exported values are not used in that conceptual exercise. This tutorial ends at data export.
 
 .. _environment-and-inputs:
 
@@ -41,22 +41,12 @@ The initial layout is:
 
 Open the notebook from this working folder. The ``working_folder`` variable below uses its current directory; set it to the absolute path of your folder if you run the code from another location. The source archives will be downloaded into the working folder. Figures will be saved in ``figures/``, and the export will create ``cvxlab/input_data/``.
 
-The notebook supplies categories, reporting groups, regions and scenario labels through ``set_data`` in the export call. MARIO generates both ``cvxlab/sets.xlsx`` and the numerical input tables. No existing sets workbook or pre-generated input tables are required.
+The notebook supplies member categories, regions and scenario labels through ``set_data`` in the export call. MARIO generates both ``cvxlab/sets.xlsx`` and the numerical input tables. No existing sets workbook or pre-generated input tables are required.
 
 Installation
 ~~~~~~~~~~~~
 
-Use one environment for MARIO and CVXLab, with MARIO 1.3.7 or later:
-
-.. code:: sh
-
-   conda create -n mario_cvxlab_tutorial python=3.14 pip
-   conda activate mario_cvxlab_tutorial
-   python -m pip install "mariopy>=1.3.7" cvxlab jupyterlab
-   python -m pip check
-   python -m jupyter lab
-
-Select this environment as the notebook kernel.
+If you have not already created the shared environment, follow `Environment setup in the CVXLab tutorial <https://cvxlab.readthedocs.io/en/latest/tutorials/input_output_analysis_mario/0_main.html#environment-setup>`__. Activate that environment before opening this notebook and select its Python kernel. The export example requires MARIO 1.3.7 or later.
 
 Database selection
 ------------------
@@ -183,9 +173,7 @@ Steam/heat, gas supply and electricity transmission/distribution remain separate
                "Factor of production", "Satellite account"],
    )
 
-Fill each ``Aggregation`` column and pass that file to the next call. Repeated destination labels combine items; one-to-one labels rename them. Update the reporting groups if the target labels change. See the `aggregation-template API <https://www.marioproject.com/en/latest/api_document/mario.Database.get_aggregation_excel.html>`__.
-
-The additional ``CVXLab group`` column defines the receiving model's reporting groups (``agg_1``), separately from the economic groups in ``Aggregation``. MARIO uses ``Aggregation`` for the economic aggregation; the notebook reads ``CVXLab group`` when preparing the export. If you generate your own blank workbook, add and fill this reporting column as well. Rows sharing an ``Aggregation`` label must use the same ``CVXLab group``.
+Fill each ``Aggregation`` column and pass that file to the next call. Repeated destination labels combine items; one-to-one labels rename them. See the `aggregation-template API <https://www.marioproject.com/en/latest/api_document/mario.Database.get_aggregation_excel.html>`__.
 
 .. code-block:: python
 
@@ -201,6 +189,12 @@ A group coefficient is **sum of emissions / sum of output**, not the arithmetic 
 
 Explore the database
 --------------------
+
+Start by exporting the aggregated database to the native MARIO Excel format. Open ``mario_database.xlsx`` to inspect its flows and units outside Python. Separate imports are included in the exported database. See the `Excel export API <https://www.marioproject.com/en/latest/api_document/mario.Database.to_excel.html>`__.
+
+.. code-block:: python
+
+   db.to_excel(path=f"{working_folder}/mario_database.xlsx")
 
 Check classifications, matrix dimensions and units before export. Monetary values are in **EUR**, as declared by the SUT payload; CO2 is in **kg**. The matching IOT's monetary core uses million EUR, but only its absolute satellite flows are attached here. No IOT monetary coefficient is transferred.
 
@@ -360,7 +354,7 @@ Separate domestic and imported purchases for intermediate users and final demand
 Export to CVXLab
 ----------------
 
-``cvxlab/model_settings.xlsx`` defines the receiving sets, variables, tables and equations. The member categories and reporting groups are supplied below through ``set_data``. The export transfers MARIO's ``baseline`` matrices as follows:
+``cvxlab/model_settings.xlsx`` defines the receiving sets, variables, tables and equations. The member categories are supplied below through ``set_data``. Further reporting aggregations belong in CVXLab sets and are not defined by this example. The export transfers MARIO's ``baseline`` matrices as follows:
 
 ============ =============== ====================
 MARIO matrix CVXLab variable CVXLab table
@@ -381,7 +375,7 @@ Activities and final demand share ``accounts``; factors and satellites share ``e
 
 ``sync_sets`` aligns the mapped domains while preserving retained members' attributes and the region/scenario domains. If labels change, complete the new members' categories before exporting.
 
-Pass the classifications directly in ``to_cvxlab``. Activity and final-demand members receive their corresponding account categories; factors and satellites receive their extension categories. Reporting groups come from ``aggregation.xlsx``. The region and scenario labels below belong to the receiving model and do not create MARIO scenarios.
+Pass the classifications directly in ``to_cvxlab``. Activity and final-demand members receive their corresponding account categories; factors and satellites receive their extension categories. The region and scenario labels below belong to the receiving model and do not create MARIO scenarios.
 
 .. code-block:: python
 
@@ -389,30 +383,15 @@ Pass the classifications directly in ``to_cvxlab``. Activity and final-demand me
        model_settings=f"{working_folder}/cvxlab/model_settings.xlsx",
        path=f"{working_folder}/cvxlab",
        set_data={
-           "products": (
-               pd.read_excel(f"{working_folder}/aggregation.xlsx", sheet_name="Commodity")
-               [["Aggregation", "CVXLab group"]].drop_duplicates()
-               .set_index("Aggregation").rename(columns={"CVXLab group": "agg_1"})
-           ),
-           "accounts": pd.concat([
-               pd.read_excel(f"{working_folder}/aggregation.xlsx", sheet_name=level)
-               [["Aggregation", "CVXLab group"]].drop_duplicates()
-               .set_index("Aggregation").rename(columns={"CVXLab group": "agg_1"})
-               .assign(category=category)
-               for level, category in [
-                   ("Activity", "intermediate"), ("Consumption category", "final"),
-               ]
-           ]),
-           "extensions": pd.concat([
-               pd.read_excel(f"{working_folder}/aggregation.xlsx", sheet_name=level)
-               [["Aggregation", "CVXLab group"]].drop_duplicates()
-               .set_index("Aggregation").rename(columns={"CVXLab group": "agg_1"})
-               .assign(category=category)
-               for level, category in [
-                   ("Factor of production", "value_added"),
-                   ("Satellite account", "environmental_flows"),
-               ]
-           ]),
+           "products": db.get_index("Commodity"),
+           "accounts": {
+               **{name: {"category": "intermediate"} for name in db.get_index("Activity")},
+               **{name: {"category": "final"} for name in db.get_index("Consumption category")},
+           },
+           "extensions": {
+               **{name: {"category": "value_added"} for name in db.get_index("Factor of production")},
+               **{name: {"category": "environmental_flows"} for name in db.get_index("Satellite account")},
+           },
            "region": {
                "domestic": {"category": "domestic"},
                "foreign": {"category": "foreign"},
@@ -439,7 +418,7 @@ Pass the classifications directly in ``to_cvxlab``. Activity and final-demand me
 
 The output is ``sets.xlsx`` and ``input_data/input_data.xlsx`` inside ``cvxlab/``. The returned dictionary has empty ``pending_sets``, ``missing_attributes`` and ``unmatched_coordinates`` for a complete export. Six baseline tables are populated. ``delta_make``, ``delta_use`` and ``delta_imports`` are unmapped scenario templates; values stay blank and CVXLab applies ``blank_fill=0`` when loading. MARIO does not generate policy shocks.
 
-The baseline tables have no scenario dimension. The receiver retains the prepared scenario labels ``reference``, ``domestic_power``, ``power_mix`` and ``mixed_case``. Continue with CVXLab to specify the shocks and solve the model. Inactive activities are Mining of uranium and thorium ores (12), Nuclear and Extra-territorial organizations and bodies; inactive products are Uranium and thorium ores (12) and Extra-territorial organizations and bodies. They remain in the inputs. A receiver using inverse diagonal output matrices must handle these accounts before solving. No epsilon is added to the data here.
+The baseline tables have no scenario dimension. The receiver retains the prepared scenario labels ``reference``, ``domestic_power``, ``power_mix`` and ``mixed_case``. Use these outputs when constructing a CVXLab model with matching classifications. To run the current conceptual CVXLab exercise, use its own supplied ZIP and inputs. Inactive activities are Mining of uranium and thorium ores (12), Nuclear and Extra-territorial organizations and bodies; inactive products are Uranium and thorium ores (12) and Extra-territorial organizations and bodies. They remain in the inputs. A receiver using inverse diagonal output matrices must handle these accounts before solving. No epsilon is added to the data here.
 
 See the `to_cvxlab guide <https://www.marioproject.com/en/latest/user_guide/inspection/to_cvxlab.html>`__ for the general mapping and export behaviour.
 

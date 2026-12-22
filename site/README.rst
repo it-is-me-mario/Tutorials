@@ -177,11 +177,14 @@ from economic flows and factor-of-production values.
 The supply-use materials describe a user-created working folder: notebook
 and aggregation workbook at its root, model_settings.xlsx under cvxlab/.
 Publish the settings individually. The notebook supplies member classifications
-through to_cvxlab(set_data=...) and reads the receiving reporting groups from
-the CVXLab group annotation column in the aggregation workbook. MARIO's economic
-aggregation continues to use the Aggregation column. Check that the generated
-sets preserve all classifications of the previous receiving model; no seed
-sets workbook is downloaded. Keep the export as one direct ``db.to_cvxlab(...)``
+through to_cvxlab(set_data=...). Keep the aggregation workbook in native MARIO
+form, with no CVXLab reporting columns. Additional reporting groups belong in
+CVXLab sets; the receiving example omits their optional declarations. Check
+that all required categories remain populated; no seed sets workbook is downloaded.
+Delegate environment creation to the current CVXLab tutorial and retain a direct
+link to its Environment setup section. When the counterpart uses fictitious
+inputs, distinguish those materials from the empirical MARIO export. Begin
+database exploration with the native MARIO Excel export and verify its imports. Keep the export as one direct ``db.to_cvxlab(...)``
 call with inline classifications, without teaching helper functions or
 intermediate configuration/report variables. Test from a fresh working folder containing only
 the documented inputs; pre-existing sets or input_data can hide missing

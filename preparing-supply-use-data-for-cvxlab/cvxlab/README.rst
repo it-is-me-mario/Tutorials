@@ -3,8 +3,9 @@ CVXLab receiving configuration
 
 Save only model_settings.xlsx in the cvxlab subfolder of your working folder.
 The settings define sets, tables, variables, filters and equations. The
-notebook supplies categories, reporting groups, regions and scenarios through
-set_data; reporting groups come from the CVXLab group column of aggregation.xlsx.
+notebook supplies member categories, regions and scenarios through set_data.
+Reporting aggregations are omitted from this receiving configuration and can
+be defined in CVXLab sets when needed.
 No initial sets.xlsx or input_data workbook is required.
 
 The notebook's to_cvxlab call generates classified sets.xlsx and
@@ -20,6 +21,9 @@ economic values are EUR. All original factor values are retained in Value added.
 
 Source attribution
 ------------------
+
+The published conceptual CVXLab exercise uses the fictitious inputs in its own
+ZIP; the empirical outputs generated here do not replace those inputs.
 
 The model configuration is derived from CVXLab's input-output analysis tutorial:
 https://github.com/cvxlab/cvxlab/tree/466b50c2c5ad8b4b2a7f02f71da5f473decbc81d/docs/source/tutorials/input_output_analysis_mario
