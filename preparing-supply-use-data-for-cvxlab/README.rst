@@ -14,16 +14,20 @@ The worked database is EXIOBASE 3.8.2, Italy, 2022, with 76 activities,
 into Value added and only CO2 - combustion - air selected as CO2 emissions.
 
 The model settings are supplied as an individual download. The notebook
-passes categories and member data through set_data. Reporting groups are
-read from the CVXLab group column of aggregation.xlsx, preserving the
-receiving model's classifications. to_cvxlab generates cvxlab/sets.xlsx and
+passes member categories through set_data. Further reporting groups are
+configured in CVXLab sets, separately from MARIO economic aggregation. to_cvxlab generates cvxlab/sets.xlsx and
 numerical input tables under cvxlab/input_data/.
 No input_data workbook or archive of precomputed results is required.
-The settings' equations, variables and filters are preserved.
+The receiving settings omit optional reporting aggregations; equations,
+variables and filters are preserved.
+
+The current CVXLab tutorial uses its own fictitious inputs; the empirical
+exports in this example are prepared separately.
 
 The notebook saves source archives in the working folder and figures under
 figures/. Original archives are not included in this repository. Follow the
-notebook's installation instructions in a common MARIO/CVXLab environment.
+Environment setup in the CVXLab tutorial:
+https://cvxlab.readthedocs.io/en/latest/tutorials/input_output_analysis_mario/0_main.html#environment-setup
 
 Source attribution
 ------------------
