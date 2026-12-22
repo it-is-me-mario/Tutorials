@@ -161,7 +161,7 @@ between the guide and notebook.
 
 The supply-use companion notebook owns the teaching narrative and code.
 After editing it, run ``python site/generate_supply_use_guide.py`` (Pandoc
-required) to refresh ``overview.rst``. The publisher still renders RST and
+required) to refresh ``overview.rst``. The publisher supplies the shared title and summary once, renders RST and
 does not execute the notebook. The generator preserves every code cell in
 order, adds the companion/material download roles and places the exported
 figures beside their plotting code. Compare the rendered Python blocks with

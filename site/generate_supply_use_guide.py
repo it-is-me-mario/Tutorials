@@ -33,7 +33,7 @@ def render(notebook):
             source = "".join(source)
         if cell["cell_type"] == "markdown":
             if source.startswith("# Preparing supply-use data for CVXLab\n"):
-                source = source.partition("\n")[2].lstrip()
+                continue  # The publisher owns the matching title and catalogue summary.
             heading = source.splitlines()[0] if source else ""
             for anchor in ANCHORS.get(heading, []):
                 chunks.append(f".. _{anchor}:\n\n")
