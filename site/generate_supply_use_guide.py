@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DIRECTORY = ROOT / "preparing-supply-use-data-for-cvxlab"
 NAME = "mario-to-cvxlab_tutorial.ipynb"
 ARCHIVE = "mario-to-cvxlab_tutorial.zip"
+ARCHIVE_URL = "https://github.com/it-is-me-mario/Tutorials/raw/refs/heads/main/preparing-supply-use-data-for-cvxlab/" + ARCHIVE
 BUNDLE_FILES = (NAME, "aggregation.xlsx", "cvxlab/model_settings.xlsx", "cvxlab/LICENSE")
 
 
@@ -60,7 +61,7 @@ def render(notebook):
             ).stdout
             if heading == "## Tutorial materials":
                 result = result.replace(
-                    f"`Download the tutorial materials <{ARCHIVE}>`__",
+                    f"`Download the tutorial materials <{ARCHIVE_URL}>`__",
                     f":download:`Download the tutorial materials <{ARCHIVE}>`", 1,
                 )
             chunks.append(result.rstrip() + "\n\n")
