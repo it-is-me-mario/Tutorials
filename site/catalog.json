@@ -8,7 +8,7 @@
       "slug": "preparing-supply-use-data-for-cvxlab",
       "title": "Preparing supply-use data for CVXLab",
       "category": "Database preparation",
-      "summary": "Prepare Italy’s 2022 EXIOBASE supply-use database with separate product imports, a combined solar-and-wind activity, CO2 accounts and CVXLab input tables.",
+      "summary": "Use a CVXLab modelling problem to guide database selection, then prepare, explore and export its inputs with MARIO.",
       "repository": "it-is-me-mario/Tutorials",
       "notebook": "preparing-supply-use-data-for-cvxlab/preparing_supply_use_data_for_cvxlab.ipynb",
       "guide": "preparing-supply-use-data-for-cvxlab/overview.rst",

@@ -159,6 +159,21 @@ Verify reference-share denominators against the model's activity filters and
 account for secondary production explicitly. Keep preparation order aligned
 between the guide and notebook.
 
+The supply-use companion notebook owns the teaching narrative and code.
+After editing it, run ``python site/generate_supply_use_guide.py`` (Pandoc
+required) to refresh ``overview.rst``. The publisher still renders RST and
+does not execute the notebook. The generator preserves every code cell in
+order, adds the companion/material download roles and places the exported
+figures beside their plotting code. Compare the rendered Python blocks with
+the notebook cells and verify all three material downloads after building.
+Use MARIO Database Explorer's Overview, Sectoral coverage, Geographical
+coverage and Extensions views to explain source selection from model
+requirements. Keep catalogue summaries focused on the task rather than the
+chosen database or country. Scope the selected emissions explicitly; a
+combustion-only indicator excludes separate process accounts and must not
+be described as total CO2. Compare the changed satellite values separately
+from economic flows and factor-of-production values.
+
 The supply-use preparation tutorial ends at ``to_cvxlab``. Start with the
 modelling question and database-selection criteria, then keep download,
 parsing, any regional extraction, aggregation, inspection and CVXLab export

@@ -1,31 +1,30 @@
-Preparing supply-use data for CVXLab: Italy 2022
-===============================================
+Preparing supply-use data for CVXLab
+===================================
 
-Run preparing_supply_use_data_for_cvxlab.ipynb from this folder.
-The notebook downloads or reuses EXIOBASE 3.8.2, parses the 2022 SUT and its
-matching industry satellites, extracts Italy with product imports separate
-from value added, aggregates, inspects and exports to CVXLab.
+Start from a CVXLab modelling problem and use MARIO to identify a suitable
+source, prepare and explore the database, and export the required inputs.
+Run preparing_supply_use_data_for_cvxlab.ipynb from this folder, following
+its single-environment installation instructions for MARIO 1.3.7 or later.
+CVXLab is installed without a version pin.
 
-aggregation.xlsx is the filled native MARIO workbook: 77 activities,
+The worked dataset is EXIOBASE 3.8.2, Italy, 2022. The notebook explains the
+selection criteria and links to MARIO Database Explorer. It parses the SUT
+with matching industry satellite flows, extracts the national economy with
+product imports separate from value added, aggregates and exports to CVXLab.
+
+aggregation.xlsx is the filled native MARIO workbook: 76 activities,
 79 products, seven final-demand categories, one value-added account and one
-CO2 account. All 12 source factor components and the five selected CO2 mass
-accounts are retained in the grouped sums.
+combustion-CO2 account. All 12 source factor components are retained in
+Value added. Only CO2 - combustion - air is selected as CO2 emissions.
+Separate agricultural, waste, cement and lime accounts are excluded.
 
-Electricity generation has eight groups: Coal, Gas, Nuclear, Hydro,
-Solar and wind, Bioenergy, Other renewables and Other fossil.
-Solar and wind combines wind, photovoltaic and solar thermal, with its
-reference internal mix fixed. The group coefficient is about 0.376 kg
-CO2/EUR. It retains the questionable source allocations, including solar
-thermal; grouping does not validate them. Independent Solar and Wind
-expansions cannot be represented. Nuclear remains inactive.
-
-The source electricity import share is 8.91% of internal monetary uses;
-Italy is a net importer. Monetary shares are not a physical kWh mix.
-The 2022 table includes estimated detail; see the EXIOBASE release notes.
+The seven electricity-generation groups are Coal, Gas, Nuclear, Hydro,
+Solar and wind, Bioenergy and other renewables, and Other fossil.
+The reference composition of a grouped activity remains fixed. Monetary
+supply shares are distinct from physical generation shares.
 
 per cvxlab/ contains model_settings.xlsx, sets.xlsx and
-input_data/input_data.xlsx, plus source and licence notices. These files
-are the receiving configuration and generated inputs. The supplied
+input_data/input_data.xlsx, plus source and licence notices. The supplied
 settings' variables, equations, filters and table keys are preserved.
 The tutorial ends at export; model scenarios are specified in CVXLab.
 
@@ -34,15 +33,6 @@ the published tutorial. A prepared workshop copy can link to local archives.
 The notebook downloads only missing files and can reuse the cache offline.
 Source monetary values are EUR and CO2 values are kg. No source archive is
 included in the tutorial package.
-
-Installation
-------------
-
-Use the notebook's single-environment installation instructions. They
-select the tested MARIO development candidate from PR #198 at commit
-faf124b43067be83a0eb25b880a1606dbad71d63 and an unpinned CVXLab requirement.
-This compatibility update is not a MARIO 1.3.7 release. Replace the source
-install only after a published release has passed the same workflow.
 
 Source attribution
 ------------------
@@ -56,20 +46,12 @@ See per cvxlab/README.rst for details.
 Verification
 ------------
 
-The full notebook was executed on 22 December 2026: 16 code cells, from the
-public parser through aggregation and to_cvxlab, using Python 3.14.7,
-MARIO 1.3.7.dev0 (PR #198), CVXLab 1.1.0, pandas 2.3.3 and NumPy 2.5.5.
-The actual receiving settings and generated workbooks were loaded into a
-CVXLab SQLite database. Every baseline input was compared by coordinates
-with MARIO and independent source sums; domestic plus imported uses
-reconcile for every product and buyer in intermediate use and final demand.
-All 12 factor components and the selected CO2 source flows are retained.
-Maximum individual-cell differences remain below 0.0001 in source units.
-The blank scenario templates load as zero as declared.
-
-The original settings cells and retained set attributes were checked
-unchanged. Scenario models were not solved; the notebook ends at export.
-Inactive activities include uranium/thorium mining, Nuclear and
-Extra-territorial organizations and bodies; the uranium/thorium and
-extra-territorial products also have zero output. They remain in the data.
-The receiving model must handle them before using inverse output matrices.
+The full notebook was executed on 22 December 2026: 19 code cells, from
+parsing through aggregation and to_cvxlab. All six baseline tables were
+compared by coordinates and loaded into CVXLab SQLite with the supplied
+settings and sets. Domestic plus imported intermediate and final uses
+reconcile for every product and purchaser with independently aggregated
+source blocks. All factor values and the selected combustion emissions
+are retained. The blank delta templates load as zero as declared.
+Settings cells and retained set attributes were checked unchanged.
+Scenario models were not solved; the notebook ends at export.
