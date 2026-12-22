@@ -64,6 +64,8 @@ def render(notebook):
                     f"`Download the tutorial materials <{ARCHIVE_URL}>`__",
                     f":download:`Download the tutorial materials <{ARCHIVE}>`", 1,
                 )
+            # Pandoc releases differ in bullet padding; keep generated RST stable.
+            result = re.sub(r"(?m)^([-+*]) {2,}", r"\1 ", result)
             chunks.append(result.rstrip() + "\n\n")
         elif cell["cell_type"] == "code":
             chunks.append(".. code-block:: python\n\n" + "\n".join("   " + line if line else "" for line in source.rstrip().splitlines()) + "\n\n")

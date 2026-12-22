@@ -176,7 +176,9 @@ their plotting code. It also produces a deterministic working-folder ZIP from
 its explicit input-file list. Compare the rendered Python blocks with the
 notebook cells and verify the archive members, workbooks and figure downloads
 after building. Regenerate both outputs whenever a bundled input changes;
-the publisher tests reject stale RST or ZIP artifacts.
+the publisher tests reject stale RST or ZIP contents. The RST generator
+normalizes Pandoc bullet padding. Compare ZIP member bytes rather than the
+compression stream when checking generation across zlib versions.
 Use MARIO Database Explorer's Overview, Sectoral coverage, Geographical
 coverage and Extensions views to explain source selection from model
 requirements. Keep catalogue summaries focused on the task rather than the

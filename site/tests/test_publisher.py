@@ -254,8 +254,11 @@ class PublisherTests(unittest.TestCase):
         notebook = json.loads((generator.DIRECTORY / generator.NAME).read_text())
         self.assertEqual((generator.DIRECTORY / "overview.rst").read_text(), generator.render(notebook))
         payload = (generator.DIRECTORY / generator.ARCHIVE).read_bytes()
-        self.assertEqual(payload, generator.bundle())
-        with ZipFile(BytesIO(payload)) as archive:
+        # Compare contents: DEFLATE bytes can differ between zlib versions.
+        with ZipFile(BytesIO(generator.bundle())) as generated, ZipFile(BytesIO(payload)) as archive:
+            self.assertEqual(generated.namelist(), archive.namelist())
+            for name in archive.namelist():
+                self.assertEqual(generated.read(name), archive.read(name))
             self.assertEqual(archive.namelist(), ["working_folder/" + name for name in generator.BUNDLE_FILES])
             for name in generator.BUNDLE_FILES:
                 self.assertEqual(archive.read("working_folder/" + name), (generator.DIRECTORY / name).read_bytes())
