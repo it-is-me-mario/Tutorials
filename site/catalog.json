@@ -8,7 +8,7 @@
       "slug": "preparing-supply-use-data-for-cvxlab",
       "title": "Preparing supply-use data for CVXLab",
       "category": "Database preparation",
-      "summary": "Select EXIOBASE 2019 for an electricity-supply model, extract Italy with separate imports, aggregate the economy and generation technologies, inspect CO2 accounts, and export to CVXLab.",
+      "summary": "Prepare Italy’s 2022 EXIOBASE supply-use database with separate product imports, a combined solar-and-wind activity, CO2 accounts and CVXLab input tables.",
       "repository": "it-is-me-mario/Tutorials",
       "notebook": "preparing-supply-use-data-for-cvxlab/preparing_supply_use_data_for_cvxlab.ipynb",
       "guide": "preparing-supply-use-data-for-cvxlab/overview.rst",
@@ -16,9 +16,10 @@
       "materials": [
         "preparing-supply-use-data-for-cvxlab/aggregation.xlsx",
         "preparing-supply-use-data-for-cvxlab/cvxlab_model.zip",
-        "preparing-supply-use-data-for-cvxlab/figures/supply_2019.png",
-        "preparing-supply-use-data-for-cvxlab/figures/activity_inputs_2019.png",
-        "preparing-supply-use-data-for-cvxlab/figures/electricity_supply_2019.png"
+        "preparing-supply-use-data-for-cvxlab/figures/supply_2022.png",
+        "preparing-supply-use-data-for-cvxlab/figures/activity_inputs_2022.png",
+        "preparing-supply-use-data-for-cvxlab/figures/electricity_supply_2022.png",
+        "preparing-supply-use-data-for-cvxlab/figures/electricity_imports_2022.png"
       ],
       "partner": "cvxlab",
       "databases": [
@@ -154,7 +155,7 @@
       "slug": "trace-supply-chains",
       "title": "Trace supply chains",
       "category": "Supply-chain analysis",
-      "summary": "Study nickel trade and regional exposure, then trace the upstream CO\u2082 paths serving German motor-vehicle demand.",
+      "summary": "Study nickel trade and regional exposure, then trace the upstream CO₂ paths serving German motor-vehicle demand.",
       "intro": "The two cases use different methods: trade-content attribution for nickel and structural path analysis for motor vehicles. Each has its own notebook and source years.",
       "parts": [
         {

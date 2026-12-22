@@ -177,6 +177,12 @@ absolute source emissions. Keep material source-allocation limits visible;
 an optional disclosure can explain the denominator effect in more detail.
 Classify mixed biomass/waste and unclassified generation explicitly and do
 not create positive production for an inactive source technology.
+For import-substitution examples, distinguish gross imports from net trade and
+check the sign against an independent energy balance for the same year. Keep
+monetary and energy denominators explicit. A positive import cell alone does not
+establish that the country is a net importer. Test the actual import-row index
+when adding inspection selectors; product-classified import rows need not have
+the productive matrices’ regional MultiIndex.
 
 Use one native MARIO aggregation workbook without presentation restyling.
 Map source labels directly to the destination groups, keeping one-to-one English
@@ -215,6 +221,10 @@ compatible substitute. Use the same portable notebook in the workshop and
 published materials, and check the paths in code cells as well as prose. Keep
 the source cache outside Git and distinguish declared blank-fill inputs from
 missing mapped data in the export report.
+
+Keep the receiving workbooks unchanged while ``to_cvxlab()`` is running.
+Its commit guard rejects concurrent changes; retry with the current files
+after external edits or cloud-file updates have finished.
 
 The committed receiving directory and its downloadable ZIP are one package.
 Compare their files byte for byte. Check workbook modes after copying materials
