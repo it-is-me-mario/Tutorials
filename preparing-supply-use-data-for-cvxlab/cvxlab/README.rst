@@ -1,7 +1,8 @@
 CVXLab receiving configuration
 ==============================
 
-Save only model_settings.xlsx in the cvxlab subfolder of your working folder.
+The tutorial ZIP places model_settings.xlsx and its LICENSE in the cvxlab
+subfolder of your working folder.
 The settings define sets, tables, variables, filters and equations. The
 notebook supplies member categories, regions and scenarios through set_data.
 Reporting aggregations are omitted from this receiving configuration and can

@@ -3,11 +3,13 @@
 Problem statement
 -----------------
 
-An economy-wide model can compare the baseline economy with alternatives that replace electricity imports with domestic supply, change the domestic generation mix, or combine these changes. The quantities of interest are domestic value added, product imports and direct CO2 emissions. All cases share one observation year.
+This tutorial covers the data-preparation stage of the `Economy-wide impact assessment example in CVXLab <https://cvxlab.readthedocs.io/en/latest/tutorials/input_output_analysis_mario/0_main.html>`__. The assessment compares Italy's reference economy with three alternatives: replacing imported electricity with domestic production, shifting domestic electricity generation entirely to renewable sources, and combining both changes. All scenarios refer to the same period. The indicators are changes in value added, imports and direct CO2 emissions from production activities.
 
-The data must distinguish products from producing activities, electricity from other products, and domestic purchases from imports. A common electricity product must have multiple producers, with activity-level CO2 accounts.
+MARIO's task is to prepare a reference database that supports these comparisons. The data must distinguish products from producing activities, retain the electricity generation technologies, and separate domestic from imported purchases for both intermediate use and final demand. Value-added and CO2 accounts must be aligned with the production activities.
 
-The companion `Economy-wide impact assessment tutorial in CVXLab <https://cvxlab.readthedocs.io/en/latest/tutorials/input_output_analysis_mario/0_main.html>`__ develops the model and scenarios. Its current exercise uses the small fictitious dataset supplied in its materials. Here we prepare and inspect an empirical database and demonstrate the CVXLab export; these exported values are not used in that conceptual exercise. This tutorial ends at data export.
+These requirements guide the workflow below: compare candidate databases, justify the source choice, download and parse the data, extract the national economy, aggregate its classifications, inspect the resulting table and export the inputs to CVXLab. The scenario assumptions and numerical solution are developed in the `CVXLab modelling approach <https://cvxlab.readthedocs.io/en/latest/tutorials/input_output_analysis_mario/1_approach.html>`__ and `model implementation <https://cvxlab.readthedocs.io/en/latest/tutorials/input_output_analysis_mario/3_cvxlab.html>`__.
+
+The current CVXLab exercise uses the fictitious dataset supplied with its materials. Here we prepare an empirical database and demonstrate its export; the two examples currently use different numerical inputs.
 
 .. _environment-and-inputs:
 
@@ -18,26 +20,26 @@ The companion `Economy-wide impact assessment tutorial in CVXLab <https://cvxlab
 Tutorial materials
 ------------------
 
-- :download:`Notebook <preparing_supply_use_data_for_cvxlab.ipynb>`: the complete preparation workflow.
-- :download:`aggregation.xlsx <aggregation.xlsx>`: the filled native MARIO classification workbook.
-- :download:`model_settings.xlsx <model_settings.xlsx>`: the receiving CVXLab model configuration.
+:download:`Download the tutorial materials <mario-to-cvxlab_tutorial.zip>` and extract the ZIP where you want to work. It contains a ``working_folder`` directory with:
+
+- ``mario-to-cvxlab_tutorial.ipynb``: the complete preparation workflow.
+- ``aggregation.xlsx``: the filled native MARIO classification workbook.
+- ``cvxlab/model_settings.xlsx``: the receiving CVXLab model configuration.
+- ``cvxlab/LICENSE``: the licence for that configuration.
 
 Working folder
 ~~~~~~~~~~~~~~
 
-1. Create a folder for the exercise, for example ``working_folder``.
-2. Save the notebook and ``aggregation.xlsx`` directly in that folder.
-3. Create a subfolder named ``cvxlab`` and save ``model_settings.xlsx`` there.
-
-The initial layout is:
+The extracted folder is ready to use. You can rename it or move it while keeping this layout:
 
 .. code:: text
 
    working_folder/
-   ├── preparing_supply_use_data_for_cvxlab.ipynb
+   ├── mario-to-cvxlab_tutorial.ipynb
    ├── aggregation.xlsx
    └── cvxlab/
-       └── model_settings.xlsx
+       ├── model_settings.xlsx
+       └── LICENSE
 
 Open the notebook from this working folder. The ``working_folder`` variable below uses its current directory; set it to the absolute path of your folder if you run the code from another location. The source archives will be downloaded into the working folder. Figures will be saved in ``figures/``, and the export will create ``cvxlab/input_data/``.
 

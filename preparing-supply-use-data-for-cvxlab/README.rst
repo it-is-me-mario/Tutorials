@@ -1,9 +1,9 @@
 Preparing supply-use data for CVXLab
 ===================================
 
-Create a working folder and save preparing_supply_use_data_for_cvxlab.ipynb
-and aggregation.xlsx directly in it. Create a cvxlab subfolder containing
-model_settings.xlsx supplied with this example.
+Download mario-to-cvxlab_tutorial.zip and extract its working_folder directory.
+It contains mario-to-cvxlab_tutorial.ipynb and aggregation.xlsx at its root,
+with model_settings.xlsx and its LICENSE in the cvxlab subfolder.
 Open the notebook in that working folder. It uses working_folder = os.getcwd();
 change this variable to an absolute path when running from another directory.
 
@@ -13,7 +13,7 @@ The worked database is EXIOBASE 3.8.2, Italy, 2022, with 76 activities,
 79 products, seven final-demand categories, all source factor values grouped
 into Value added and only CO2 - combustion - air selected as CO2 emissions.
 
-The model settings are supplied as an individual download. The notebook
+The archive supplies the initial inputs in their working-folder layout. The notebook
 passes member categories through set_data. Further reporting groups are
 configured in CVXLab sets, separately from MARIO economic aggregation. to_cvxlab generates cvxlab/sets.xlsx and
 numerical input tables under cvxlab/input_data/.

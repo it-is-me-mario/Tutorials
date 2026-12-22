@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import sys
 from urllib.parse import unquote, urlsplit
+from zipfile import ZipFile
 
 from bs4 import BeautifulSoup
 import nbformat
@@ -50,15 +51,25 @@ def check_channel(output, *, skip=()):
         assert (output / slug / "index.html").is_file()
         assert (output / slug / "notebook.html").is_file()
         for filename, record in source["files"].items():
-            candidates = downloads.get(Path(filename).name, set())
-            path = next((p for p in candidates if hashlib.sha256(p.read_bytes()).hexdigest() == record["download_sha256"]), None)
-            assert path is not None, f"Missing or changed download: {slug}/{filename}"
-            if path.suffix == ".ipynb":
+            archive = record.get("archive")
+            download = archive["file"] if archive else filename
+            download_record = source["files"][download]
+            candidates = downloads.get(Path(download).name, set())
+            path = next((p for p in candidates if hashlib.sha256(p.read_bytes()).hexdigest() == download_record["download_sha256"]), None)
+            assert path is not None, f"Missing or changed download: {slug}/{download}"
+            if archive:
+                with ZipFile(path) as zipped:
+                    payload = zipped.read(archive["member"])
+                assert hashlib.sha256(payload).hexdigest() == record["sha256"], f"Changed archive notebook: {slug}/{filename}"
+                notebook = nbformat.reads(payload.decode(), as_version=4)
+            elif path.suffix == ".ipynb":
                 notebook = nbformat.read(path, as_version=4)
                 assert notebook.metadata["mario_tutorial_source"]["commit"] == source["commit"]
-                for cell in notebook.cells:
-                    if cell.cell_type == "code":
-                        assert not cell.outputs and cell.execution_count is None
+            else:
+                continue
+            for cell in notebook.cells:
+                if cell.cell_type == "code":
+                    assert not cell.outputs and cell.execution_count is None
     for group in manifest.get("collections", []):
         page = output / group["slug"] / "index.html"
         soup = BeautifulSoup(page.read_text(), "html.parser")

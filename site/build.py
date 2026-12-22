@@ -16,6 +16,7 @@ import sys
 from urllib.error import HTTPError
 from urllib.parse import quote, urlsplit
 from urllib.request import Request, urlopen
+from zipfile import ZipFile
 
 import nbformat
 
@@ -85,6 +86,13 @@ def load_catalog(revision=None):
         slugs.add(slug)
         for name in [tutorial["notebook"], *tutorial.get("materials", ())]:
             source_path(name)
+        archive = tutorial.get("notebook_archive")
+        if archive:
+            member = source_path(archive["member"])
+            if (archive["file"] not in tutorial.get("materials", ())
+                    or source_path(archive["file"]).suffix != ".zip"
+                    or member.name != source_path(tutorial["notebook"]).name):
+                raise ValueError(f"Invalid notebook archive for {slug!r}")
         if tutorial.get("guide"):
             source_path(tutorial["guide"])
         if tutorial.get("guide_includes_downloads") and not tutorial.get("guide"):
@@ -322,7 +330,16 @@ def prepare_tutorial(tutorial, revisions, destination):
         target = folder / source_path(name).name
         target.write_bytes(clean_notebook(payload, provenance) if name == tutorial["notebook"] else payload)
         files[name]["download_sha256"] = hashlib.sha256(target.read_bytes()).hexdigest()
-    # nbsphinx reads this generated copy. The downloadable companion keeps its source filename.
+    if tutorial.get("notebook_archive"):
+        archive = tutorial["notebook_archive"]
+        with ZipFile(folder / source_path(archive["file"]).name) as zipped:
+            member = zipped.read(archive["member"])
+        record = files[tutorial["notebook"]]
+        if hashlib.sha256(member).hexdigest() != record["sha256"]:
+            raise ValueError(f"Archive notebook differs from canonical source: {tutorial['slug']}")
+        record["archive"] = archive
+        record["download_sha256"] = record["sha256"]
+    # nbsphinx reads a cleaned render copy; archives retain canonical source bytes.
     notebook_name = source_path(tutorial["notebook"]).name
     shutil.copyfile(folder / notebook_name, folder / "notebook.ipynb")
     source_url = f"https://github.com/{repository}/tree/{revision}"
@@ -355,8 +372,10 @@ def prepare_tutorial(tutorial, revisions, destination):
             "Run the tutorial", "----------------", "",
             "Download the notebook and its supporting files into one working folder.",
             "The notebook specifies the environment and source data.",
-            "", f"* :download:`Notebook <{notebook_name}>`",
+            "",
         ])
+        if not tutorial.get("notebook_archive"):
+            lines.append(f"* :download:`Notebook <{notebook_name}>`")
         for name in tutorial.get("materials", ()):
             basename = source_path(name).name
             lines.append(f"* :download:`{basename} <{basename}>`")

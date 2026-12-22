@@ -6,10 +6,29 @@ from pathlib import Path
 import json
 import re
 import subprocess
+from io import BytesIO
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 DIRECTORY = ROOT / "preparing-supply-use-data-for-cvxlab"
-NAME = "preparing_supply_use_data_for_cvxlab.ipynb"
+NAME = "mario-to-cvxlab_tutorial.ipynb"
+ARCHIVE = "mario-to-cvxlab_tutorial.zip"
+ARCHIVE_URL = "https://github.com/it-is-me-mario/Tutorials/raw/refs/heads/main/preparing-supply-use-data-for-cvxlab/" + ARCHIVE
+BUNDLE_FILES = (NAME, "aggregation.xlsx", "cvxlab/model_settings.xlsx", "cvxlab/LICENSE")
+
+
+def bundle():
+    """Package only the initial working-folder inputs, with reproducible bytes."""
+    buffer = BytesIO()
+    with ZipFile(buffer, "w") as archive:
+        for name in BUNDLE_FILES:
+            entry = ZipInfo("working_folder/" + name, date_time=(2020, 1, 1, 0, 0, 0))
+            entry.compress_type = ZIP_DEFLATED
+            entry.create_system = 3
+            entry.external_attr = 0o100644 << 16
+            archive.writestr(entry, (DIRECTORY / name).read_bytes())
+    return buffer.getvalue()
+
 
 ANCHORS = {
     "## Tutorial materials": ["environment-and-inputs", "run-the-tutorial", "additional-satellite-variants"],
@@ -41,9 +60,12 @@ def render(notebook):
                 input=source, text=True, capture_output=True, check=True,
             ).stdout
             if heading == "## Tutorial materials":
-                result = result.replace("**Notebook**", f":download:`Notebook <{NAME}>`", 1)
-                result = result.replace("``aggregation.xlsx``", ":download:`aggregation.xlsx <aggregation.xlsx>`", 1)
-                result = result.replace("``model_settings.xlsx``", ":download:`model_settings.xlsx <model_settings.xlsx>`", 1)
+                result = result.replace(
+                    f"`Download the tutorial materials <{ARCHIVE_URL}>`__",
+                    f":download:`Download the tutorial materials <{ARCHIVE}>`", 1,
+                )
+            # Pandoc releases differ in bullet padding; keep generated RST stable.
+            result = re.sub(r"(?m)^([-+*]) {2,}", r"\1 ", result)
             chunks.append(result.rstrip() + "\n\n")
         elif cell["cell_type"] == "code":
             chunks.append(".. code-block:: python\n\n" + "\n".join("   " + line if line else "" for line in source.rstrip().splitlines()) + "\n\n")
@@ -55,3 +77,4 @@ def render(notebook):
 if __name__ == "__main__":
     notebook = json.loads((DIRECTORY / NAME).read_text())
     (DIRECTORY / "overview.rst").write_text(render(notebook))
+    (DIRECTORY / ARCHIVE).write_bytes(bundle())
