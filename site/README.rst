@@ -181,7 +181,9 @@ through to_cvxlab(set_data=...) and reads the receiving reporting groups from
 the CVXLab group annotation column in the aggregation workbook. MARIO's economic
 aggregation continues to use the Aggregation column. Check that the generated
 sets preserve all classifications of the previous receiving model; no seed
-sets workbook is downloaded. Test from a fresh working folder containing only
+sets workbook is downloaded. Keep the export as one direct ``db.to_cvxlab(...)``
+call with inline classifications, without teaching helper functions or
+intermediate configuration/report variables. Test from a fresh working folder containing only
 the documented inputs; pre-existing sets or input_data can hide missing
 configuration. Preserve the user's revised cell sequence, replacing only
 personal paths and outdated material instructions. Register only figures still

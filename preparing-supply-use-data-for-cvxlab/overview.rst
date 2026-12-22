@@ -381,42 +381,44 @@ Activities and final demand share ``accounts``; factors and satellites share ``e
 
 ``sync_sets`` aligns the mapped domains while preserving retained members' attributes and the region/scenario domains. If labels change, complete the new members' categories before exporting.
 
-Create the classifications to pass to ``to_cvxlab``. Activity and final-demand members receive their corresponding account categories; factors and satellites receive their extension categories. Reporting groups come from ``aggregation.xlsx``. The region and scenario labels below belong to the receiving model and do not create MARIO scenarios.
+Pass the classifications directly in ``to_cvxlab``. Activity and final-demand members receive their corresponding account categories; factors and satellites receive their extension categories. Reporting groups come from ``aggregation.xlsx``. The region and scenario labels below belong to the receiving model and do not create MARIO scenarios.
 
 .. code-block:: python
 
-   def cvxlab_classification(level, category=None):
-       groups = pd.read_excel(f"{working_folder}/aggregation.xlsx", sheet_name=level)
-       groups = groups[["Aggregation", "CVXLab group"]].drop_duplicates()
-       groups = groups.set_index("Aggregation").rename(columns={"CVXLab group": "agg_1"})
-       if category is not None:
-           groups["category"] = category
-       return groups
-
-
-   set_data = {
-       "products": cvxlab_classification("Commodity"),
-       "accounts": pd.concat([
-           cvxlab_classification("Activity", "intermediate"),
-           cvxlab_classification("Consumption category", "final"),
-       ]),
-       "extensions": pd.concat([
-           cvxlab_classification("Factor of production", "value_added"),
-           cvxlab_classification("Satellite account", "environmental_flows"),
-       ]),
-       "region": {
-           "domestic": {"category": "domestic"},
-           "foreign": {"category": "foreign"},
-       },
-       "scenarios": ["reference", "domestic_power", "power_mix", "mixed_case"],
-   }
-
-.. code-block:: python
-
-   report = db.to_cvxlab(
+   db.to_cvxlab(
        model_settings=f"{working_folder}/cvxlab/model_settings.xlsx",
        path=f"{working_folder}/cvxlab",
-       set_data=set_data,
+       set_data={
+           "products": (
+               pd.read_excel(f"{working_folder}/aggregation.xlsx", sheet_name="Commodity")
+               [["Aggregation", "CVXLab group"]].drop_duplicates()
+               .set_index("Aggregation").rename(columns={"CVXLab group": "agg_1"})
+           ),
+           "accounts": pd.concat([
+               pd.read_excel(f"{working_folder}/aggregation.xlsx", sheet_name=level)
+               [["Aggregation", "CVXLab group"]].drop_duplicates()
+               .set_index("Aggregation").rename(columns={"CVXLab group": "agg_1"})
+               .assign(category=category)
+               for level, category in [
+                   ("Activity", "intermediate"), ("Consumption category", "final"),
+               ]
+           ]),
+           "extensions": pd.concat([
+               pd.read_excel(f"{working_folder}/aggregation.xlsx", sheet_name=level)
+               [["Aggregation", "CVXLab group"]].drop_duplicates()
+               .set_index("Aggregation").rename(columns={"CVXLab group": "agg_1"})
+               .assign(category=category)
+               for level, category in [
+                   ("Factor of production", "value_added"),
+                   ("Satellite account", "environmental_flows"),
+               ]
+           ]),
+           "region": {
+               "domestic": {"category": "domestic"},
+               "foreign": {"category": "foreign"},
+           },
+           "scenarios": ["reference", "domestic_power", "power_mix", "mixed_case"],
+       },
        sync_sets=["products", "accounts", "extensions"],
        mapping={
            "sets": {
@@ -435,7 +437,7 @@ Create the classifications to pass to ``to_cvxlab``. Activity and final-demand m
        },
    )
 
-The output is ``sets.xlsx`` and ``input_data/input_data.xlsx`` inside ``cvxlab/``. A complete export has empty ``report["pending_sets"]``, ``report["missing_attributes"]`` and ``report["unmatched_coordinates"]``. Six baseline tables are populated. ``delta_make``, ``delta_use`` and ``delta_imports`` are unmapped scenario templates; values stay blank and CVXLab applies ``blank_fill=0`` when loading. MARIO does not generate policy shocks.
+The output is ``sets.xlsx`` and ``input_data/input_data.xlsx`` inside ``cvxlab/``. The returned dictionary has empty ``pending_sets``, ``missing_attributes`` and ``unmatched_coordinates`` for a complete export. Six baseline tables are populated. ``delta_make``, ``delta_use`` and ``delta_imports`` are unmapped scenario templates; values stay blank and CVXLab applies ``blank_fill=0`` when loading. MARIO does not generate policy shocks.
 
 The baseline tables have no scenario dimension. The receiver retains the prepared scenario labels ``reference``, ``domestic_power``, ``power_mix`` and ``mixed_case``. Continue with CVXLab to specify the shocks and solve the model. Inactive activities are Mining of uranium and thorium ores (12), Nuclear and Extra-territorial organizations and bodies; inactive products are Uranium and thorium ores (12) and Extra-territorial organizations and bodies. They remain in the inputs. A receiver using inverse diagonal output matrices must handle these accounts before solving. No epsilon is added to the data here.
 
