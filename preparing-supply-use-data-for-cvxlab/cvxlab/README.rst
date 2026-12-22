@@ -1,19 +1,19 @@
 CVXLab receiving configuration
 ==============================
 
-Save model_settings.xlsx and sets.xlsx in the cvxlab subfolder of your
-working folder. model_settings.xlsx defines sets, tables, variables, filters
-and equations. sets.xlsx provides classified member domains, reporting
-groups, regions and scenario labels. These attributes are model configuration;
-MARIO cannot infer them from matrix names alone.
+Save only model_settings.xlsx in the cvxlab subfolder of your working folder.
+The settings define sets, tables, variables, filters and equations. The
+notebook supplies categories, reporting groups, regions and scenarios through
+set_data; reporting groups come from the CVXLab group column of aggregation.xlsx.
+No initial sets.xlsx or input_data workbook is required.
 
-The notebook's to_cvxlab call updates the mapped set members and generates
+The notebook's to_cvxlab call generates classified sets.xlsx and
 input_data/input_data.xlsx from the MARIO database. Six baseline tables are
 filled: make_0, use_0, imports_0, extensions_0, total_activity_0 and
 total_demand_0. The unmapped delta templates stay blank and use blank_fill=0
 when loaded by CVXLab. The notebook does not solve numerical scenarios.
 
-The supplied sets contain 79 products, 83 accounts (76 activities and seven
+The generated sets contain 79 products, 83 accounts (76 activities and seven
 final-demand categories), Value added and CO2 emissions, two region labels
 and four scenario labels. The emissions indicator is combustion CO2 in kg;
 economic values are EUR. All original factor values are retained in Value added.

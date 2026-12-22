@@ -44,7 +44,6 @@ def render(notebook):
                 result = result.replace("**Notebook**", f":download:`Notebook <{NAME}>`", 1)
                 result = result.replace("``aggregation.xlsx``", ":download:`aggregation.xlsx <aggregation.xlsx>`", 1)
                 result = result.replace("``model_settings.xlsx``", ":download:`model_settings.xlsx <model_settings.xlsx>`", 1)
-                result = result.replace("``sets.xlsx``", ":download:`sets.xlsx <sets.xlsx>`", 1)
             chunks.append(result.rstrip() + "\n\n")
         elif cell["cell_type"] == "code":
             chunks.append(".. code-block:: python\n\n" + "\n".join("   " + line if line else "" for line in source.rstrip().splitlines()) + "\n\n")

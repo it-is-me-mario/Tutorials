@@ -16,7 +16,6 @@
       "materials": [
         "preparing-supply-use-data-for-cvxlab/aggregation.xlsx",
         "preparing-supply-use-data-for-cvxlab/cvxlab/model_settings.xlsx",
-        "preparing-supply-use-data-for-cvxlab/cvxlab/sets.xlsx",
         "preparing-supply-use-data-for-cvxlab/figures/supply_2022.png",
         "preparing-supply-use-data-for-cvxlab/figures/electricity_supply_2022.png",
         "preparing-supply-use-data-for-cvxlab/figures/electricity_imports_2022.png"

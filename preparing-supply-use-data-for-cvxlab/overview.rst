@@ -21,14 +21,13 @@ Tutorial materials
 - :download:`Notebook <preparing_supply_use_data_for_cvxlab.ipynb>`: the complete preparation workflow.
 - :download:`aggregation.xlsx <aggregation.xlsx>`: the filled native MARIO classification workbook.
 - :download:`model_settings.xlsx <model_settings.xlsx>`: the receiving CVXLab model configuration.
-- :download:`sets.xlsx <sets.xlsx>`: the classified CVXLab sets used by this model.
 
 Working folder
 ~~~~~~~~~~~~~~
 
 1. Create a folder for the exercise, for example ``working_folder``.
 2. Save the notebook and ``aggregation.xlsx`` directly in that folder.
-3. Create a subfolder named ``cvxlab`` and save ``model_settings.xlsx`` and ``sets.xlsx`` there.
+3. Create a subfolder named ``cvxlab`` and save ``model_settings.xlsx`` there.
 
 The initial layout is:
 
@@ -38,12 +37,11 @@ The initial layout is:
    ├── preparing_supply_use_data_for_cvxlab.ipynb
    ├── aggregation.xlsx
    └── cvxlab/
-       ├── model_settings.xlsx
-       └── sets.xlsx
+       └── model_settings.xlsx
 
 Open the notebook from this working folder. The ``working_folder`` variable below uses its current directory; set it to the absolute path of your folder if you run the code from another location. The source archives will be downloaded into the working folder. Figures will be saved in ``figures/``, and the export will create ``cvxlab/input_data/``.
 
-The supplied ``sets.xlsx`` contains configuration that cannot be inferred from matrix names: intermediate/final accounts, value-added/environmental categories, reporting groups, regions and scenario labels. MARIO updates the mapped set members during export and writes the numerical input tables. No pre-generated input tables need to be downloaded.
+The notebook supplies categories, reporting groups, regions and scenario labels through ``set_data`` in the export call. MARIO generates both ``cvxlab/sets.xlsx`` and the numerical input tables. No existing sets workbook or pre-generated input tables are required.
 
 Installation
 ~~~~~~~~~~~~
@@ -185,7 +183,9 @@ Steam/heat, gas supply and electricity transmission/distribution remain separate
                "Factor of production", "Satellite account"],
    )
 
-Fill each ``Aggregation`` column and pass that file to the next call. Repeated destination labels combine items; one-to-one labels rename them. Adapt the receiving set attributes if the target labels change. See the `aggregation-template API <https://www.marioproject.com/en/latest/api_document/mario.Database.get_aggregation_excel.html>`__.
+Fill each ``Aggregation`` column and pass that file to the next call. Repeated destination labels combine items; one-to-one labels rename them. Update the reporting groups if the target labels change. See the `aggregation-template API <https://www.marioproject.com/en/latest/api_document/mario.Database.get_aggregation_excel.html>`__.
+
+The additional ``CVXLab group`` column defines the receiving model's reporting groups (``agg_1``), separately from the economic groups in ``Aggregation``. MARIO uses ``Aggregation`` for the economic aggregation; the notebook reads ``CVXLab group`` when preparing the export. If you generate your own blank workbook, add and fill this reporting column as well. Rows sharing an ``Aggregation`` label must use the same ``CVXLab group``.
 
 .. code-block:: python
 
@@ -360,7 +360,7 @@ Separate domestic and imported purchases for intermediate users and final demand
 Export to CVXLab
 ----------------
 
-``cvxlab/model_settings.xlsx`` defines the receiving sets, variables, tables and equations. ``cvxlab/sets.xlsx`` provides the member categories and reporting groups. The export transfers MARIO's ``baseline`` matrices as follows:
+``cvxlab/model_settings.xlsx`` defines the receiving sets, variables, tables and equations. The member categories and reporting groups are supplied below through ``set_data``. The export transfers MARIO's ``baseline`` matrices as follows:
 
 ============ =============== ====================
 MARIO matrix CVXLab variable CVXLab table
@@ -381,11 +381,42 @@ Activities and final demand share ``accounts``; factors and satellites share ``e
 
 ``sync_sets`` aligns the mapped domains while preserving retained members' attributes and the region/scenario domains. If labels change, complete the new members' categories before exporting.
 
+Create the classifications to pass to ``to_cvxlab``. Activity and final-demand members receive their corresponding account categories; factors and satellites receive their extension categories. Reporting groups come from ``aggregation.xlsx``. The region and scenario labels below belong to the receiving model and do not create MARIO scenarios.
+
+.. code-block:: python
+
+   def cvxlab_classification(level, category=None):
+       groups = pd.read_excel(f"{working_folder}/aggregation.xlsx", sheet_name=level)
+       groups = groups[["Aggregation", "CVXLab group"]].drop_duplicates()
+       groups = groups.set_index("Aggregation").rename(columns={"CVXLab group": "agg_1"})
+       if category is not None:
+           groups["category"] = category
+       return groups
+
+
+   set_data = {
+       "products": cvxlab_classification("Commodity"),
+       "accounts": pd.concat([
+           cvxlab_classification("Activity", "intermediate"),
+           cvxlab_classification("Consumption category", "final"),
+       ]),
+       "extensions": pd.concat([
+           cvxlab_classification("Factor of production", "value_added"),
+           cvxlab_classification("Satellite account", "environmental_flows"),
+       ]),
+       "region": {
+           "domestic": {"category": "domestic"},
+           "foreign": {"category": "foreign"},
+       },
+       "scenarios": ["reference", "domestic_power", "power_mix", "mixed_case"],
+   }
+
 .. code-block:: python
 
    report = db.to_cvxlab(
        model_settings=f"{working_folder}/cvxlab/model_settings.xlsx",
        path=f"{working_folder}/cvxlab",
+       set_data=set_data,
        sync_sets=["products", "accounts", "extensions"],
        mapping={
            "sets": {
