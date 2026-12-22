@@ -8,7 +8,8 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
-from io import StringIO
+from io import BytesIO, StringIO
+from zipfile import ZipFile
 
 import nbformat
 from bs4 import BeautifulSoup
@@ -203,6 +204,65 @@ class PublisherTests(unittest.TestCase):
             self.assertEqual(manifest["commit"], "b" * 40)
             self.assertEqual((Path(folder) / "example/inventory.xlsx").read_bytes(), b"spreadsheet")
             self.assertTrue((Path(folder) / "example/notebook.ipynb").is_file())
+
+    def test_bundled_notebook_is_verified_against_its_canonical_source(self):
+        notebook = nbformat.writes(nbformat.v4.new_notebook(cells=[
+            nbformat.v4.new_code_cell("result = 1"),
+        ])).encode()
+        tutorial = {"slug": "example", "title": "Example", "summary": "Example.",
+                    "repository": publisher.REPOSITORY, "notebook": "run.ipynb",
+                    "materials": ["materials.zip"], "notebook_archive": {
+                        "file": "materials.zip", "member": "working_folder/run.ipynb"}}
+        for member in (notebook, notebook.replace(b"result = 1", b"result = 2")):
+            zipped = BytesIO()
+            with ZipFile(zipped, "w") as archive:
+                archive.writestr("working_folder/run.ipynb", member)
+            sources = {"run.ipynb": notebook, "materials.zip": zipped.getvalue()}
+            with TemporaryDirectory() as directory, patch.object(
+                    publisher, "repository_source", side_effect=lambda repo, rev, name: sources[name]):
+                if member != notebook:
+                    with self.assertRaisesRegex(ValueError, "Archive notebook differs"):
+                        publisher.prepare_tutorial(tutorial, {"site_commit": "a" * 40}, Path(directory))
+                    continue
+                manifest = publisher.prepare_tutorial(tutorial, {"site_commit": "a" * 40}, Path(directory))
+                record = manifest["files"]["run.ipynb"]
+                self.assertEqual(record["archive"], tutorial["notebook_archive"])
+                self.assertEqual(record["download_sha256"], hashlib.sha256(notebook).hexdigest())
+                self.assertEqual((Path(directory) / "example/materials.zip").read_bytes(), zipped.getvalue())
+                page = (Path(directory) / "example/index.rst").read_text()
+                self.assertIn(":download:`materials.zip <materials.zip>`", page)
+                self.assertNotIn(":download:`Notebook", page)
+
+    def test_notebook_archive_requires_a_registered_zip_and_safe_member(self):
+        tutorial = {"slug": "example", "repository": publisher.REPOSITORY,
+                    "notebook": "run.ipynb", "materials": ["materials.zip"],
+                    "notebook_archive": {"file": "materials.zip", "member": "working_folder/run.ipynb"}}
+        catalog = {"theme": {"revision": "a" * 40}, "tutorials": [tutorial]}
+        with patch.object(publisher, "repository_source", side_effect=lambda *args: json.dumps(catalog).encode()):
+            publisher.load_catalog("a" * 40)
+            for archive in ({"file": "missing.zip", "member": "working_folder/run.ipynb"},
+                            {"file": "materials.zip", "member": "../run.ipynb"},
+                            {"file": "materials.zip", "member": "working_folder/wrong.ipynb"}):
+                with self.subTest(archive=archive), self.assertRaises(ValueError):
+                    tutorial["notebook_archive"] = archive
+                    publisher.load_catalog("a" * 40)
+
+    def test_supply_use_generated_guide_and_bundle_are_current(self):
+        spec = importlib.util.spec_from_file_location("supply_use", Path(__file__).parents[1] / "generate_supply_use_guide.py")
+        generator = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(generator)
+        notebook = json.loads((generator.DIRECTORY / generator.NAME).read_text())
+        self.assertEqual((generator.DIRECTORY / "overview.rst").read_text(), generator.render(notebook))
+        payload = (generator.DIRECTORY / generator.ARCHIVE).read_bytes()
+        self.assertEqual(payload, generator.bundle())
+        with ZipFile(BytesIO(payload)) as archive:
+            self.assertEqual(archive.namelist(), ["working_folder/" + name for name in generator.BUNDLE_FILES])
+            for name in generator.BUNDLE_FILES:
+                self.assertEqual(archive.read("working_folder/" + name), (generator.DIRECTORY / name).read_bytes())
+        for cell in notebook["cells"]:
+            if cell["cell_type"] == "code":
+                self.assertIsNone(cell["execution_count"])
+                self.assertFalse(cell["outputs"])
 
     def test_external_change_requests_publication(self):
         revisions = {"site_commit": "a", "theme": {}, "external_sources": {"source@main": "new"}}

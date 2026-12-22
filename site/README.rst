@@ -60,10 +60,18 @@ An optional ``guide`` names an RST explanation from the notebook's source and
 revision. The publisher includes a generated ``.rst.inc`` copy in the landing
 page and records its hash. Keep the full calculation in the notebook companion.
 Set ``guide_includes_downloads`` when the guide places its own Tutorial materials
-section. Include ``:download:`` links using the notebook and material basenames,
-and a ``:doc:`` link to ``notebook`` for the readable companion. The publisher
-then keeps the notebook toctree hidden. The link/download checker verifies the
+section. Include ``:download:`` links using the material basenames. The publisher
+keeps the notebook toctree hidden. The link/download checker verifies the
 guide's links and every material hash alongside the rendered notebook.
+
+For a single working-folder ZIP, register it in ``materials`` and set
+``notebook_archive`` with its source ``file`` and notebook ``member`` path.
+Keep the canonical notebook separately in Git for rendering and editing.
+The publisher rejects a ZIP whose notebook differs from that canonical source;
+the checker verifies the linked archive and its notebook member against the
+recorded source hashes. The archive retains canonical, output-free notebook
+bytes; its provenance is the enclosing source manifest, whereas standalone
+notebook downloads also carry publication metadata.
 
 The shared MARIO theme is imported at the full commit recorded in the catalogue.
 Review its templates, CSS, scripts and logo assets together when updating that
@@ -163,9 +171,12 @@ The supply-use companion notebook owns the teaching narrative and code.
 After editing it, run ``python site/generate_supply_use_guide.py`` (Pandoc
 required) to refresh ``overview.rst``. The publisher supplies the shared title and summary once, renders RST and
 does not execute the notebook. The generator preserves every code cell in
-order, adds the companion/material download roles and places the exported
-figures beside their plotting code. Compare the rendered Python blocks with
-the notebook cells and verify the notebook, aggregation workbook, receiving configuration workbooks and figure downloads after building.
+order, adds the materials download role and places the exported figures beside
+their plotting code. It also produces a deterministic working-folder ZIP from
+its explicit input-file list. Compare the rendered Python blocks with the
+notebook cells and verify the archive members, workbooks and figure downloads
+after building. Regenerate both outputs whenever a bundled input changes;
+the publisher tests reject stale RST or ZIP artifacts.
 Use MARIO Database Explorer's Overview, Sectoral coverage, Geographical
 coverage and Extensions views to explain source selection from model
 requirements. Keep catalogue summaries focused on the task rather than the
@@ -174,9 +185,11 @@ combustion-only indicator excludes separate process accounts and must not
 be described as total CO2. Compare the changed satellite values separately
 from economic flows and factor-of-production values.
 
-The supply-use materials describe a user-created working folder: notebook
-and aggregation workbook at its root, model_settings.xlsx under cvxlab/.
-Publish the settings individually. The notebook supplies member classifications
+The supply-use materials provide one ZIP with a ready-to-use working_folder:
+notebook and aggregation workbook at its root, model_settings.xlsx and its
+licence under cvxlab/. Keep the explanatory file list on the page, with one
+materials download link. Source archives and generated sets/input tables are
+not bundled. The notebook supplies member classifications
 through to_cvxlab(set_data=...). Keep the aggregation workbook in native MARIO
 form, with no CVXLab reporting columns. Additional reporting groups belong in
 CVXLab sets; the receiving example omits their optional declarations. Check
