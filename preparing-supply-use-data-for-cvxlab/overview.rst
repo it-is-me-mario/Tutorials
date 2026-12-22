@@ -20,9 +20,30 @@ Tutorial materials
 
 - :download:`Notebook <preparing_supply_use_data_for_cvxlab.ipynb>`: the complete preparation workflow.
 - :download:`aggregation.xlsx <aggregation.xlsx>`: the filled native MARIO classification workbook.
-- :download:`cvxlab_model.zip <cvxlab_model.zip>`: the receiving settings, classified sets and input tables.
+- :download:`model_settings.xlsx <model_settings.xlsx>`: the receiving CVXLab model configuration.
+- :download:`sets.xlsx <sets.xlsx>`: the classified CVXLab sets used by this model.
 
-Extract the archive beside the notebook to obtain ``per cvxlab/``. Keep ``aggregation.xlsx`` in the same folder and run the notebook there. The source database archives are downloaded separately.
+Working folder
+~~~~~~~~~~~~~~
+
+1. Create a folder for the exercise, for example ``working_folder``.
+2. Save the notebook and ``aggregation.xlsx`` directly in that folder.
+3. Create a subfolder named ``cvxlab`` and save ``model_settings.xlsx`` and ``sets.xlsx`` there.
+
+The initial layout is:
+
+.. code:: text
+
+   working_folder/
+   ├── preparing_supply_use_data_for_cvxlab.ipynb
+   ├── aggregation.xlsx
+   └── cvxlab/
+       ├── model_settings.xlsx
+       └── sets.xlsx
+
+Open the notebook from this working folder. The ``working_folder`` variable below uses its current directory; set it to the absolute path of your folder if you run the code from another location. The source archives will be downloaded into the working folder. Figures will be saved in ``figures/``, and the export will create ``cvxlab/input_data/``.
+
+The supplied ``sets.xlsx`` contains configuration that cannot be inferred from matrix names: intermediate/final accounts, value-added/environmental categories, reporting groups, regions and scenario labels. MARIO updates the mapped set members during export and writes the numerical input tables. No pre-generated input tables need to be downloaded.
 
 Installation
 ~~~~~~~~~~~~
@@ -64,7 +85,7 @@ These requirements lead to `EXIOBASE 3.8.2 <https://doi.org/10.5281/zenodo.55895
 Database download
 -----------------
 
-Obtain only the 2022 monetary SUT and its matching ``ixi`` IOT. The two archives need approximately 0.98 GB and MARIO parses them directly. The calls below download only missing files, verifying the published checksums on download. Existing files are used as provided, allowing the workshop copy to run offline with its ``source_data/`` links. Use source archives from the stated release and year.
+Obtain only the 2022 monetary SUT and its matching ``ixi`` IOT. The two archives need approximately 0.98 GB and MARIO parses them directly. The calls below download only missing files, verifying the published checksums on download. Existing files are used as provided, allowing the notebook to reuse archives already present in the working folder. Use source archives from the stated release and year.
 
 .. code-block:: python
 
@@ -74,13 +95,15 @@ Obtain only the 2022 monetary SUT and its matching ``ixi`` IOT. The two archives
 
 .. code-block:: python
 
-   if not os.path.isfile("source_data/MRSUT_2022.zip"):
+   working_folder = os.getcwd()
+
+   if not os.path.isfile(f"{working_folder}/MRSUT_2022.zip"):
        mario.download_exiobase3(
-           path="source_data", years=2022, table="SUT", version="3.8.2", extract=False,
+           path=working_folder, years=2022, table="SUT", version="3.8.2", extract=False,
        )
-   if not os.path.isfile("source_data/IOT_2022_ixi.zip"):
+   if not os.path.isfile(f"{working_folder}/IOT_2022_ixi.zip"):
        mario.download_exiobase3(
-           path="source_data", years=2022, table="IOT", system="ixi",
+           path=working_folder, years=2022, table="IOT", system="ixi",
            version="3.8.2", extract=False,
        )
 
@@ -94,8 +117,8 @@ The global SUT has 163 activities and 200 products in each of 49 regions. ``calc
 .. code-block:: python
 
    db = mario.parse_exiobase_sut(
-       path="source_data/MRSUT_2022.zip",
-       add_extensions="source_data/IOT_2022_ixi.zip",
+       path=f"{working_folder}/MRSUT_2022.zip",
+       add_extensions=f"{working_folder}/IOT_2022_ixi.zip",
        year=2022,
        version="3.8.2",
        calc_all=False,
@@ -157,7 +180,7 @@ Steam/heat, gas supply and electricity transmission/distribution remain separate
 .. code:: python
 
    db.get_aggregation_excel(
-       path="my_aggregation.xlsx",
+       path=f"{working_folder}/my_aggregation.xlsx",
        levels=["Activity", "Commodity", "Consumption category",
                "Factor of production", "Satellite account"],
    )
@@ -167,11 +190,9 @@ Fill each ``Aggregation`` column and pass that file to the next call. Repeated d
 .. code-block:: python
 
    db.aggregate(
-       io="aggregation.xlsx",
+       io=f"{working_folder}/aggregation.xlsx",
        levels=["Activity", "Commodity", "Consumption category",
                "Factor of production", "Satellite account"],
-       calc_all=False,
-       zero_output_epsilon=None,
    )
 
 A group coefficient is **sum of emissions / sum of output**, not the arithmetic mean of technology coefficients. Aggregation retains absolute source flows and the selected combustion emissions, and fixes the reference composition within each group. Solar and wind cannot be varied independently here. Activities at zero output remain zero; no artificial denominator or replacement intensity is introduced.
@@ -185,25 +206,17 @@ Check classifications, matrix dimensions and units before export. Monetary value
 
 .. code-block:: python
 
-   pd.Series({
-       level: len(db.get_index(level))
-       for level in ["Activity", "Commodity", "Consumption category",
-                     "Factor of production", "Satellite account"]
-   }, name="Members")
-
-.. code-block:: python
-
-   pd.DataFrame(
-       [(name, *db.query(name).shape)
-        for name in ["Z", "X", "S", "U", "Yc", "IMP_a", "IMP_Y", "Va", "Ea", "EY"]],
-       columns=["Matrix", "Rows", "Columns"],
-   ).set_index("Matrix")
+   db
 
 Inspect the classifications and declared units directly:
 
 .. code-block:: python
 
-   db.get_index("Consumption category"), db.units
+   db.get_index("activities")
+
+.. code-block:: python
+
+   db.units['satellite accounts']
 
 Supply by activity and product
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -216,7 +229,7 @@ Supply by activity and product
    import matplotlib.pyplot as plt
    from matplotlib.colors import LogNorm
 
-   os.makedirs("figures", exist_ok=True)
+   os.makedirs(f"{working_folder}/figures", exist_ok=True)
    supply = db.query("S").copy()
    supply.index = supply.index.get_level_values("Item")
    supply.columns = supply.columns.get_level_values("Item")
@@ -232,7 +245,7 @@ Supply by activity and product
    ax.set_xlabel("Products")
    ax.set_ylabel("Activities")
    fig.colorbar(image, ax=ax, label="Supply (billion EUR, logarithmic scale)")
-   fig.savefig("figures/supply_2022.png", dpi=160)
+   fig.savefig(f"{working_folder}/figures/supply_2022.png", dpi=160)
    plt.show()
 
 .. figure:: supply_2022.png
@@ -241,49 +254,6 @@ Supply by activity and product
    Supply in billion EUR; activities on rows and products on columns. The colour scale is logarithmic.
 
    :download:`Download figure <supply_2022.png>`.
-
-Retrieve the products supplied by Construction and its domestic intermediate purchases:
-
-.. code-block:: python
-
-   db.query("S").xs("Construction", level="Item")
-
-.. code-block:: python
-
-   db.query("U").xs("Construction", level="Item", axis=1)
-
-Domestic inputs, imports and value added
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-For each activity, domestic inputs, imported inputs and value added reconcile with output up to the source's accounting residuals. ``IMP_Y`` contains direct final-demand imports and is outside this activity cost breakdown. The plot shows the 20 largest activities by output.
-
-.. code-block:: python
-
-   activity_inputs = pd.DataFrame({
-       "Domestic intermediate inputs": db.query("U").sum(axis=0),
-       "Imported intermediate inputs": db.query("IMP_a").sum(axis=0),
-       "Value added": db.query("Va").sum(axis=0),
-   })
-   activity_inputs.index = activity_inputs.index.get_level_values("Item")
-   largest = activity_inputs.sum(axis=1).nlargest(20).index
-
-   fig, ax = plt.subplots(figsize=(14, 9), layout="constrained")
-   (activity_inputs.loc[largest].iloc[::-1] / 1e9).plot.barh(
-       stacked=True, ax=ax, color=["#0072b2", "#e69f00", "#999999"], width=0.75,
-   )
-   ax.set_xlabel("Billion EUR")
-   ax.set_ylabel("")
-   ax.set_title("Italy 2022: domestic inputs, imports and value added")
-   ax.legend(loc="lower right")
-   fig.savefig("figures/activity_inputs_2022.png", dpi=160)
-   plt.show()
-
-.. figure:: activity_inputs_2022.png
-   :alt: Domestic inputs, imported inputs and value added for the 20 largest activities, in billion EUR.
-
-   Domestic inputs, imported inputs and value added for the 20 largest activities, in billion EUR.
-
-   :download:`Download figure <activity_inputs_2022.png>`.
 
 Electricity supply and direct CO2
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -308,7 +278,7 @@ The figure combines secondary suppliers under ``Other activities`` for readabili
    ax.set_xlabel("Share of total domestic electricity supply (%)")
    ax.set_ylabel("")
    ax.set_title("Italy 2022: domestic electricity supply in monetary terms")
-   fig.savefig("figures/electricity_supply_2022.png", dpi=160)
+   fig.savefig(f"{working_folder}/figures/electricity_supply_2022.png", dpi=160)
    plt.show()
 
 .. figure:: electricity_supply_2022.png
@@ -375,7 +345,7 @@ Separate domestic and imported purchases for intermediate users and final demand
    ax.set_ylabel("")
    ax.set_title("Italy 2022: domestic and imported electricity purchases")
    ax.legend(["Domestic electricity", "Imported electricity"])
-   fig.savefig("figures/electricity_imports_2022.png", dpi=160)
+   fig.savefig(f"{working_folder}/figures/electricity_imports_2022.png", dpi=160)
    plt.show()
 
 .. figure:: electricity_imports_2022.png
@@ -390,7 +360,7 @@ Separate domestic and imported purchases for intermediate users and final demand
 Export to CVXLab
 ----------------
 
-``per cvxlab/model_settings.xlsx`` defines the receiving sets, variables, tables and equations. ``sets.xlsx`` supplies the member categories and reporting groups. The export transfers MARIO's ``baseline`` matrices as follows:
+``cvxlab/model_settings.xlsx`` defines the receiving sets, variables, tables and equations. ``cvxlab/sets.xlsx`` provides the member categories and reporting groups. The export transfers MARIO's ``baseline`` matrices as follows:
 
 ============ =============== ====================
 MARIO matrix CVXLab variable CVXLab table
@@ -414,8 +384,8 @@ Activities and final demand share ``accounts``; factors and satellites share ``e
 .. code-block:: python
 
    report = db.to_cvxlab(
-       model_settings="per cvxlab/model_settings.xlsx",
-       path="per cvxlab",
+       model_settings=f"{working_folder}/cvxlab/model_settings.xlsx",
+       path=f"{working_folder}/cvxlab",
        sync_sets=["products", "accounts", "extensions"],
        mapping={
            "sets": {
@@ -433,9 +403,8 @@ Activities and final demand share ``accounts``; factors and satellites share ``e
            },
        },
    )
-   report["written_cells"]
 
-The output is ``sets.xlsx`` and ``input_data/input_data.xlsx`` inside ``per cvxlab/``. Six baseline tables are populated. ``delta_make``, ``delta_use`` and ``delta_imports`` are unmapped scenario templates; values stay blank and CVXLab applies ``blank_fill=0`` when loading. MARIO does not generate policy shocks.
+The output is ``sets.xlsx`` and ``input_data/input_data.xlsx`` inside ``cvxlab/``. A complete export has empty ``report["pending_sets"]``, ``report["missing_attributes"]`` and ``report["unmatched_coordinates"]``. Six baseline tables are populated. ``delta_make``, ``delta_use`` and ``delta_imports`` are unmapped scenario templates; values stay blank and CVXLab applies ``blank_fill=0`` when loading. MARIO does not generate policy shocks.
 
 The baseline tables have no scenario dimension. The receiver retains the prepared scenario labels ``reference``, ``domestic_power``, ``power_mix`` and ``mixed_case``. Continue with CVXLab to specify the shocks and solve the model. Inactive activities are Mining of uranium and thorium ores (12), Nuclear and Extra-territorial organizations and bodies; inactive products are Uranium and thorium ores (12) and Extra-territorial organizations and bodies. They remain in the inputs. A receiver using inverse diagonal output matrices must handle these accounts before solving. No epsilon is added to the data here.
 
@@ -446,4 +415,4 @@ Source attribution
 
 Stadler et al. (2021), *EXIOBASE 3*, version 3.8.2, `Zenodo DOI 10.5281/zenodo.5589597 <https://doi.org/10.5281/zenodo.5589597>`__, CC-BY-SA-4.0, observation year 2022. This example extracts Italy, separates imports and aggregates classifications, and selects combustion CO2 while retaining all source factor-of-production values and the selected absolute emission flows.
 
-The receiving configuration retains its separate Apache 2.0 licence in ``per cvxlab/LICENSE``. See ``per cvxlab/README.rst`` for the data and model notices.
+The receiving configuration is derived from the `CVXLab input-output tutorial <https://github.com/cvxlab/cvxlab/tree/466b50c2c5ad8b4b2a7f02f71da5f473decbc81d/docs/source/tutorials/input_output_analysis_mario>`__ and retains its separate `Apache 2.0 licence <https://github.com/cvxlab/cvxlab/blob/466b50c2c5ad8b4b2a7f02f71da5f473decbc81d/LICENSE>`__.

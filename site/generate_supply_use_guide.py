@@ -20,7 +20,6 @@ ANCHORS = {
 }
 FIGURES = {
     "supply_2022.png": "Supply in billion EUR; activities on rows and products on columns. The colour scale is logarithmic.",
-    "activity_inputs_2022.png": "Domestic inputs, imported inputs and value added for the 20 largest activities, in billion EUR.",
     "electricity_supply_2022.png": "Monetary shares of domestic electricity supply, including secondary suppliers under Other activities.",
     "electricity_imports_2022.png": "Domestic and imported electricity purchases by intermediate users and final demand, in million EUR.",
 }
@@ -44,11 +43,12 @@ def render(notebook):
             if heading == "## Tutorial materials":
                 result = result.replace("**Notebook**", f":download:`Notebook <{NAME}>`", 1)
                 result = result.replace("``aggregation.xlsx``", ":download:`aggregation.xlsx <aggregation.xlsx>`", 1)
-                result = result.replace("``cvxlab_model.zip``", ":download:`cvxlab_model.zip <cvxlab_model.zip>`", 1)
+                result = result.replace("``model_settings.xlsx``", ":download:`model_settings.xlsx <model_settings.xlsx>`", 1)
+                result = result.replace("``sets.xlsx``", ":download:`sets.xlsx <sets.xlsx>`", 1)
             chunks.append(result.rstrip() + "\n\n")
         elif cell["cell_type"] == "code":
             chunks.append(".. code-block:: python\n\n" + "\n".join("   " + line if line else "" for line in source.rstrip().splitlines()) + "\n\n")
-            for filename in re.findall(r'fig\.savefig\("figures/([^"/]+)"', source):
+            for filename in re.findall(r'fig\.savefig\(f?"(?:\{working_folder\}/)?figures/([^"/]+)"', source):
                 caption = FIGURES[filename]
                 chunks.append(f".. figure:: {filename}\n   :alt: {caption}\n\n   {caption}\n\n   :download:`Download figure <{filename}>`.\n\n")
     return "".join(chunks).rstrip() + "\n"

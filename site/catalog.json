@@ -15,9 +15,9 @@
       "guide_includes_downloads": true,
       "materials": [
         "preparing-supply-use-data-for-cvxlab/aggregation.xlsx",
-        "preparing-supply-use-data-for-cvxlab/cvxlab_model.zip",
+        "preparing-supply-use-data-for-cvxlab/cvxlab/model_settings.xlsx",
+        "preparing-supply-use-data-for-cvxlab/cvxlab/sets.xlsx",
         "preparing-supply-use-data-for-cvxlab/figures/supply_2022.png",
-        "preparing-supply-use-data-for-cvxlab/figures/activity_inputs_2022.png",
         "preparing-supply-use-data-for-cvxlab/figures/electricity_supply_2022.png",
         "preparing-supply-use-data-for-cvxlab/figures/electricity_imports_2022.png"
       ],
@@ -30,7 +30,11 @@
       ],
       "anchor_aliases": {
         "notebook": {
-          "Explore-the-reference": "Explore-the-database"
+          "Explore-the-reference": "Explore-the-database",
+          "Domestic-inputs-imports-and-value-added": "Explore-the-database"
+        },
+        "index": {
+          "domestic-inputs-imports-and-value-added": "explore-the-database"
         }
       }
     },

@@ -165,7 +165,7 @@ required) to refresh ``overview.rst``. The publisher supplies the shared title a
 does not execute the notebook. The generator preserves every code cell in
 order, adds the companion/material download roles and places the exported
 figures beside their plotting code. Compare the rendered Python blocks with
-the notebook cells and verify the notebook, workbook, receiver archive and figure downloads after building.
+the notebook cells and verify the notebook, aggregation workbook, receiving configuration workbooks and figure downloads after building.
 Use MARIO Database Explorer's Overview, Sectoral coverage, Geographical
 coverage and Extensions views to explain source selection from model
 requirements. Keep catalogue summaries focused on the task rather than the
@@ -173,6 +173,17 @@ chosen database or country. Scope the selected emissions explicitly; a
 combustion-only indicator excludes separate process accounts and must not
 be described as total CO2. Compare the changed satellite values separately
 from economic flows and factor-of-production values.
+
+The supply-use materials describe a user-created working folder: notebook
+and aggregation workbook at its root, receiving configuration under cvxlab/.
+Publish the settings and classified sets as individual downloads rather than
+bundling numerical outputs. A settings-only export is not sufficient when
+category filters, reporting groups or unmapped region/scenario domains need
+values. Test from a fresh working folder containing only the documented input
+files; pre-existing input_data can hide missing seed configuration or stale
+coordinates. Preserve the user's revised cell sequence, replacing only personal
+paths and outdated material instructions. Register only figures still generated
+by those cells. The guide generator recognises working_folder-based figure paths.
 
 The supply-use preparation tutorial ends at ``to_cvxlab``. Start with the
 modelling question and database-selection criteria, then keep download,
@@ -241,8 +252,9 @@ Keep the receiving workbooks unchanged while ``to_cvxlab()`` is running.
 Its commit guard rejects concurrent changes; retry with the current files
 after external edits or cloud-file updates have finished.
 
-The committed receiving directory and its downloadable ZIP are one package.
-Compare their files byte for byte. Check workbook modes after copying materials
+When a tutorial supplies a ZIP, its committed receiving directory and archive
+are one package; compare their files byte for byte. For individual configuration
+downloads, compare each workbook with its committed source. Check workbook modes after copying materials
 from cloud storage; retain the repository's regular-file modes. Preserve the
 supplied settings' equations, variables, filters and table keys; a newly constructed input-only container is
 not evidence that the supplied model accepts the data. Execute the notebook
@@ -250,7 +262,8 @@ through ``to_cvxlab`` and compare every reference input by coordinates, then
 load the actual workbooks into CVXLab SQLite. Check the configuration's declared
 blank-fill for unmapped delta templates and report undeclared nonzero source
 blocks explicitly. Distinguish input loading from solving an analysis model.
-Keep source attribution and the receiving configuration's licence in the ZIP.
+Keep source attribution and the receiving configuration's licence alongside
+the supplied configuration and in its archive when one is provided.
 Check the export mapping table against the actual settings' input-variable
 definitions and coordinate filters. Use Database, table, scenario and matrix
 as defined in MARIO; distinguish the exported MARIO baseline from any CVXLab

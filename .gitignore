@@ -10,4 +10,7 @@ Economy-wide impact assessment/cvxlab_model/database.db*
 
 preparing-supply-use-data-for-cvxlab/source_data/
 
-preparing-supply-use-data-for-cvxlab/per cvxlab/database.db*
+preparing-supply-use-data-for-cvxlab/cvxlab/database.db*
+preparing-supply-use-data-for-cvxlab/cvxlab/input_data/
+preparing-supply-use-data-for-cvxlab/MRSUT_*.zip
+preparing-supply-use-data-for-cvxlab/IOT_*_ixi.zip
