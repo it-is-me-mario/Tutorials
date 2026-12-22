@@ -242,6 +242,8 @@ Supply by activity and product
 
    Supply in billion EUR; activities on rows and products on columns. The colour scale is logarithmic.
 
+   :download:`Download figure <supply_2022.png>`.
+
 Retrieve the products supplied by Construction and its domestic intermediate purchases:
 
 .. code-block:: python
@@ -283,6 +285,8 @@ For each activity, domestic inputs, imported inputs and value added reconcile wi
 
    Domestic inputs, imported inputs and value added for the 20 largest activities, in billion EUR.
 
+   :download:`Download figure <activity_inputs_2022.png>`.
+
 Electricity supply and direct CO2
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -313,6 +317,8 @@ The figure combines secondary suppliers under ``Other activities`` for readabili
    :alt: Monetary shares of domestic electricity supply, including secondary suppliers under Other activities.
 
    Monetary shares of domestic electricity supply, including secondary suppliers under Other activities.
+
+   :download:`Download figure <electricity_supply_2022.png>`.
 
 ``Ea`` and ``EY`` contain direct activity and final-demand **combustion CO2** flows. The activity columns of ``e`` give direct monetary coefficients in kg CO2/EUR. These exclude upstream emissions and non-combustion emissions. The table keeps zero-output activities undefined rather than assigning a factor.
 
@@ -378,6 +384,8 @@ Separate domestic and imported purchases for intermediate users and final demand
    :alt: Domestic and imported electricity purchases by intermediate users and final demand, in million EUR.
 
    Domestic and imported electricity purchases by intermediate users and final demand, in million EUR.
+
+   :download:`Download figure <electricity_imports_2022.png>`.
 
 .. _impact-continue-in-cvxlab:
 

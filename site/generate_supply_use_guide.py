@@ -50,7 +50,7 @@ def render(notebook):
             chunks.append(".. code-block:: python\n\n" + "\n".join("   " + line if line else "" for line in source.rstrip().splitlines()) + "\n\n")
             for filename in re.findall(r'fig\.savefig\("figures/([^"/]+)"', source):
                 caption = FIGURES[filename]
-                chunks.append(f".. figure:: {filename}\n   :alt: {caption}\n\n   {caption}\n\n")
+                chunks.append(f".. figure:: {filename}\n   :alt: {caption}\n\n   {caption}\n\n   :download:`Download figure <{filename}>`.\n\n")
     return "".join(chunks).rstrip() + "\n"
 
 if __name__ == "__main__":

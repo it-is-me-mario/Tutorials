@@ -165,7 +165,7 @@ required) to refresh ``overview.rst``. The publisher still renders RST and
 does not execute the notebook. The generator preserves every code cell in
 order, adds the companion/material download roles and places the exported
 figures beside their plotting code. Compare the rendered Python blocks with
-the notebook cells and verify all three material downloads after building.
+the notebook cells and verify the notebook, workbook, receiver archive and figure downloads after building.
 Use MARIO Database Explorer's Overview, Sectoral coverage, Geographical
 coverage and Extensions views to explain source selection from model
 requirements. Keep catalogue summaries focused on the task rather than the
